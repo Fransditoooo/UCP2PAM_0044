@@ -22,6 +22,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -126,6 +127,11 @@ fun HewanListScreen(
                     .padding(horizontal = 16.dp, vertical = 8.dp)
             )
 
+            FilterStatusRow(
+                selected = state.statusFilter,
+                onSelected = viewModel::onStatusFilterChange
+            )
+
             if (state.error != null) {
                 ErrorBanner(
                     message = state.error!!,
@@ -204,6 +210,30 @@ fun HewanListScreen(
                 TextButton(onClick = { pendingDelete = null }) { Text("Batal") }
             }
         )
+    }
+}
+
+@Composable
+private fun FilterStatusRow(selected: String, onSelected: (String) -> Unit) {
+    val pilihan = listOf(
+        HewanListUiState.FILTER_SEMUA to "Semua",
+        HewanListUiState.FILTER_TERSEDIA to "Tersedia",
+        HewanListUiState.FILTER_TERJUAL to "Terjual"
+    )
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 2.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        pilihan.forEach { (nilai, label) ->
+            FilterChip(
+                selected = selected == nilai,
+                onClick = { onSelected(nilai) },
+                label = { Text(label) }
+            )
+        }
     }
 }
 
