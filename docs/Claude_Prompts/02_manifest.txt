@@ -1,0 +1,4 @@
+Tolong benerin AndroidManifest.xml: tambahkan izin INTERNET, daftarkan
+android:name=".TernakKuApplication", dan pasang networkSecurityConfig.
+Bikin juga res/xml/network_security_config.xml yang ngizinin HTTP biasa, karena backend
+masih http bukan https. Kasih dua file lengkap.

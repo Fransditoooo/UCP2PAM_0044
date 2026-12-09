@@ -1,0 +1,3 @@
+Bikin tiga file model Sequelize: Account buat data user (username, email,
+password), Hewan buat data ternak (nama, jenis, tanggal_lahir, harga, status), dan
+index.js yang nyambungin semuanya plus bikin tabelnya otomatis waktu server jalan.

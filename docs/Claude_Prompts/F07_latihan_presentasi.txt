@@ -1,0 +1,4 @@
+Nanti saya presentasi dan dosen bakal nanya. Tolong jelasin singkat:
+kenapa pakai MVVM, gimana alur token JWT dari login sampai kepakai di request,
+apa beda authentication dan authorization di project saya, dan kenapa token disimpan
+di SharedPreferences. Masing-masing maksimal 3 kalimat.

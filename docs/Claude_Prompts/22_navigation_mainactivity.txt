@@ -1,0 +1,10 @@
+Terakhir, bikin ui/navigation/TernakKuNavHost.kt buat ngatur
+perpindahan layar: login, register, daftar ternak, dan form ternak. Halaman pertama
+ditentukan dari apakah user sudah login.
+
+Kalau token kedaluwarsa, otomatis balik ke login. Tombol keluar hapus sesi.
+
+Sekalian rapikan MainActivity.kt biar cuma manggil theme dan NavHost.
+
+Hati-hati, jangan lupa import androidx.compose.runtime.getValue, sering ketinggalan
+dan bikin error compile.

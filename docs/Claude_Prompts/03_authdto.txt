@@ -1,0 +1,5 @@
+Bikin data/model/AuthDto.kt isinya data class buat auth pakai Gson:
+RegisterRequest (username, email, password), LoginRequest (email, password),
+UserDto (id, username, email), LoginResponse (message, token, user),
+RegisterResponse (message, data), dan MessageResponse (message).
+Semua field yang bisa kosong kasih default null.

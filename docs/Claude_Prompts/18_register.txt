@@ -1,0 +1,6 @@
+Bikin ui/auth/RegisterViewModel.kt dan RegisterScreen.kt. Inputnya username,
+email, password, dan konfirmasi password.
+
+Validasi di aplikasi harus sama kayak backend: username minimal 3 huruf tanpa spasi,
+email harus ada @ dan titik, password minimal 8 huruf, konfirmasi harus sama.
+Kalau sudah sukses, balik ke halaman login.

@@ -1,0 +1,3 @@
+Bikin bagian login dan register di backend: validasi input, middleware
+buat cek token JWT, service yang hash password pakai bcrypt dan bikin token, controller,
+sama route-nya.

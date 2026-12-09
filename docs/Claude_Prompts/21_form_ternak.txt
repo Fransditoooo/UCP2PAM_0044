@@ -1,0 +1,6 @@
+Bikin ui/hewan/HewanFormViewModel.kt dan HewanFormScreen.kt buat tambah
+dan ubah data ternak.
+
+Kalau dapat id, berarti mode ubah, datanya dimuat dulu. Inputnya: nama, jenis (pilih dari
+daftar atau ketik sendiri), tanggal lahir pakai date picker, harga (cuma angka),
+dan status tersedia/terjual. Harga dan tanggal wajib diisi.

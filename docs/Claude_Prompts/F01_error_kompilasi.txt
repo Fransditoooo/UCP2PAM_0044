@@ -1,0 +1,9 @@
+Build saya gagal, errornya begini:
+
+(tempel error dari Build Output di sini)
+
+Ini isi file yang error:
+
+(tempel isi file di sini)
+
+Tolong perbaiki penyebabnya aja, terus kasih file lengkapnya.

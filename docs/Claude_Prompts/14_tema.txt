@@ -1,0 +1,3 @@
+Ganti tema bawaan project. Aku mau warna hijau peternakan, bukan ungu.
+Bikin ui/theme/Color.kt dan Theme.kt, lengkap untuk light dan dark mode.
+Dynamic color jangan dipakai biar tampilannya konsisten.

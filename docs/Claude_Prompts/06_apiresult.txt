@@ -1,0 +1,7 @@
+Bikin data/remote/ApiResult.kt buat bungkus hasil API.
+Isinya sealed interface ApiResult dengan Success dan Error, plus fungsi safeApiCall.
+
+Fungsinya nangkep error: HttpException dibaca pesan dari body JSON (ambil "message",
+kalau kosong ambil "msg" dari array "errors"), IOException dikasih pesan
+"Tidak dapat terhubung ke server", sisanya pesan umum. Yang penting: CancellationException
+jangan ditelan, lempar ulang.

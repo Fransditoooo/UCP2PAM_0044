@@ -1,0 +1,6 @@
+Layar daftar ternak spinner-nya muter terus, datanya nggak pernah muncul,
+tapi juga nggak ada pesan error. Ini isi HewanListViewModel saya:
+
+(tempel isi file di sini)
+
+Kenapa ya? Benerin sekalian.

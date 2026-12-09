@@ -1,0 +1,4 @@
+Bikin data/remote/ApiClient.kt. Rakit OkHttpClient pakai AuthInterceptor,
+FallbackHostInterceptor (cadangannya http://127.0.0.1:3000/), dan logging yang cuma nyala
+waktu DEBUG. Timeout connect 5 detik, read 20 detik. Terus bikin Retrofit pakai
+BuildConfig.API_BASE_URL dan GsonConverterFactory.

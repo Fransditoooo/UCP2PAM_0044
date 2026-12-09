@@ -1,0 +1,7 @@
+Bikin util/Formatters.kt buat format harga jadi "Rp 18.500.000",
+format tanggal, hitung umur hewan, dan pilih emoji sesuai jenis hewan.
+
+Terus bikin ui/hewan/HewanListScreen.kt: judul, sapaan nama user, tombol keluar,
+tiga kartu ringkasan, kolom pencarian, dan daftar kartu hewan. Tiap kartu ada nama,
+status, jenis, umur, harga, dan tombol hapus. Ada tombol tambah di kanan bawah.
+Kalau datanya kosong, tampilkan EmptyState.

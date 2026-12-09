@@ -1,0 +1,3 @@
+Bikin ui/auth/LoginViewModel.kt. Simpan state email, password, loading,
+error, dan status login pakai StateFlow. Fungsi login() manggil AuthRepository.
+Jangan lupa bikin factory biar bisa dikasih repository dari luar.

@@ -1,0 +1,3 @@
+Di Android Studio semua import merah (retrofit, navigation, lifecycle), tapi
+./gradlew assembleDebug tetap BUILD SUCCESSFUL. Ini kenapa dan cara benerinnya?
+Kasih langkahnya aja, nggak perlu kode.

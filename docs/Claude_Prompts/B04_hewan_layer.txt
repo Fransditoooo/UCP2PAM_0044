@@ -1,0 +1,2 @@
+Bikin CRUD hewan di backend: validasi input, service, controller, dan route.
+Semua route hewan wajib lewat middleware auth, jadi cuma bisa diakses kalau bawa token.

@@ -1,0 +1,3 @@
+Bikin di/AppContainer.kt yang bikin SessionManager, ApiService,
+AuthRepository, dan HewanRepository. Terus bikin TernakKuApplication.kt yang nyiapin
+AppContainer itu di onCreate(). Biar Retrofit cuma dibikin sekali.

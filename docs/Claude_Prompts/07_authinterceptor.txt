@@ -1,0 +1,5 @@
+Bikin data/remote/AuthInterceptor.kt. Tugasnya nempelin header
+Authorization: Bearer <token> ke setiap request kalau tokennya ada.
+
+Sekalian: kalau server balas 401 atau 403 padahal bukan request ke /auth/, anggap sesinya
+habis, panggil sessionManager.markExpired(). Biar otomatis balik ke halaman login.

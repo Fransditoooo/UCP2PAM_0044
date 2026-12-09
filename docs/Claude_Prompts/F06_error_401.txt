@@ -1,0 +1,6 @@
+Setelah login berhasil, tiap request ke /api/v1/hewan dibalas 401
+"Akses ditolak, token tidak ada". Ini isi AuthInterceptor dan SessionManager saya:
+
+(tempel isi file di sini)
+
+Cari penyebabnya dan benerin.

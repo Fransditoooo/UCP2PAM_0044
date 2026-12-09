@@ -1,0 +1,6 @@
+Bikin data/model/HewanDto.kt buat data hewan: HewanDto (id, nama, jenis,
+tanggal_lahir, harga, status, createdAt, updatedAt), HewanListResponse (success, message, data),
+HewanResponse (success, message, data), HewanRequest (nama, jenis, tanggal_lahir, harga, status),
+dan SimpleResponse (success, message).
+
+Yang tanggal_lahir di JSON namanya pakai underscore, jadi di Kotlin pakai @SerializedName.

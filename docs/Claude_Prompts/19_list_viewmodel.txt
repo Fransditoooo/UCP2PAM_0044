@@ -1,0 +1,8 @@
+Bikin ui/hewan/HewanListViewModel.kt buat layar daftar ternak.
+Simpan list data, loading, error, dan kata kunci pencarian.
+
+Tolong hitung juga ringkasannya: jumlah tersedia, jumlah terjual, dan total harga yang belum terjual.
+Terus ada fungsi hapus data.
+
+Penting: loading di awal harus false. Kalau true, request pertama nggak bakal jalan
+dan spinner muter terus.

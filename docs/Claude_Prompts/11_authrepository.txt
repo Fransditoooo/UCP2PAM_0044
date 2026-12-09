@@ -1,0 +1,3 @@
+Bikin data/repository/AuthRepository.kt isinya register, login, logout,
+dan isLoggedIn. Waktu login berhasil, tokennya langsung disimpan ke SessionManager.
+Kalau token nggak ada di respons, balikin Error.

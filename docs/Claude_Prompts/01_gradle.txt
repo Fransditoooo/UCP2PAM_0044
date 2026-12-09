@@ -1,0 +1,6 @@
+Tolong tambahkan library ini ke project Android saya lewat gradle/libs.versions.toml:
+Retrofit 2.12.0, converter-gson, OkHttp logging-interceptor 4.12.1, Navigation Compose 2.10.2,
+dan lifecycle-viewmodel-compose + lifecycle-runtime-compose 2.11.1.
+
+Di app/build.gradle.kts, aktifkan buildConfig lalu bikin API_BASE_URL isinya "http://10.0.2.2:3000/",
+tapi bisa saya ganti waktu build pakai -PapiBaseUrl. Kasih dua file itu lengkap ya.

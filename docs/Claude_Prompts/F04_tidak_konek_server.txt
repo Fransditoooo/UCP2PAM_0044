@@ -1,0 +1,2 @@
+Aplikasi saya munculin "Tidak dapat terhubung ke server" padahal backend
+jalan dan /health balikin UP. Ini kenapa ya di emulator? Terus gimana benerinnya?

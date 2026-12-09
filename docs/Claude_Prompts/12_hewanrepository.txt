@@ -1,0 +1,2 @@
+Bikin data/repository/HewanRepository.kt isinya getAll, getById, create,
+update, delete. Semua lewat safeApiCall ya, jangan pakai try-catch sendiri.

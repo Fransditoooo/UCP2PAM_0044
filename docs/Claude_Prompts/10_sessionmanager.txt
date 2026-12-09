@@ -1,0 +1,3 @@
+Bikin data/session/SessionManager.kt buat nyimpen token JWT di SharedPreferences.
+Simpan token, username, email. Kasih fungsi isLoggedIn, save, clear, markExpired, dan
+onExpiryHandled. Buat sessionExpired pakai StateFlow biar bisa dipantau dari UI.

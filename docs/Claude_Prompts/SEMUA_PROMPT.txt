@@ -1,0 +1,360 @@
+PROMPT CLAUDE — TernakKU
+==================================================
+
+Tempel 00 dulu, tunggu Claude balas "Siap", lalu 01 sampai 22 berurutan.
+B01-B05 cuma kalau mau bangun ulang backend. F01-F07 kalau ada error.
+
+
+--------------------------------------------------
+00_konteks_tetap
+--------------------------------------------------
+
+Halo, saya bikin aplikasi Android buat UCP 2 mata kuliah Pengembangan Aplikasi Mobile.
+Namanya TernakKU, aplikasi jual beli hewan ternak. Backend-nya sudah disediakan dosen,
+pakai Node.js + Express + MySQL, dan sudah jalan di http://10.0.2.2:3000/.
+
+Ini endpoint yang tersedia:
+
+POST /api/v1/auth/register  -> kirim username, email, password
+POST /api/v1/auth/login     -> kirim email, password, balikannya token
+GET/POST/PUT/DELETE /api/v1/hewan  -> semua wajib pakai header Authorization: Bearer <token>
+
+Data hewan isinya: id, nama, jenis, tanggal_lahir, harga, status (tersedia/terjual).
+Kalau error validasi, balikannya array "errors". Kalau error login, balikannya "message".
+
+Yang saya mau:
+- Kotlin + Jetpack Compose, pakai MVVM.
+- Navigasi pakai Navigation Compose.
+- Ambil data pakai Retrofit + Gson.
+- Token JWT disimpan di SharedPreferences.
+- Tanpa Hilt, cukup satu class AppContainer buat nyimpan dependency.
+- Tidak pakai data dummy, semua dari API.
+
+Cara jawab saya ya:
+- Kasih kode lengkap satu file, jangan dipotong, jangan ditulis "sisanya sama".
+- Sertakan package dan semua import.
+- Jangan banyak penjelasan, cukup kodenya.
+- Jangan ganti nama class atau fungsi yang sudah saya sebut.
+
+Kalau sudah paham, balas "Siap" aja.
+
+--------------------------------------------------
+01_gradle
+--------------------------------------------------
+
+Tolong tambahkan library ini ke project Android saya lewat gradle/libs.versions.toml:
+Retrofit 2.12.0, converter-gson, OkHttp logging-interceptor 4.12.1, Navigation Compose 2.10.2,
+dan lifecycle-viewmodel-compose + lifecycle-runtime-compose 2.11.1.
+
+Di app/build.gradle.kts, aktifkan buildConfig lalu bikin API_BASE_URL isinya "http://10.0.2.2:3000/",
+tapi bisa saya ganti waktu build pakai -PapiBaseUrl. Kasih dua file itu lengkap ya.
+
+--------------------------------------------------
+02_manifest
+--------------------------------------------------
+
+Tolong benerin AndroidManifest.xml: tambahkan izin INTERNET, daftarkan
+android:name=".TernakKuApplication", dan pasang networkSecurityConfig.
+Bikin juga res/xml/network_security_config.xml yang ngizinin HTTP biasa, karena backend
+masih http bukan https. Kasih dua file lengkap.
+
+--------------------------------------------------
+03_authdto
+--------------------------------------------------
+
+Bikin data/model/AuthDto.kt isinya data class buat auth pakai Gson:
+RegisterRequest (username, email, password), LoginRequest (email, password),
+UserDto (id, username, email), LoginResponse (message, token, user),
+RegisterResponse (message, data), dan MessageResponse (message).
+Semua field yang bisa kosong kasih default null.
+
+--------------------------------------------------
+04_hewandto
+--------------------------------------------------
+
+Bikin data/model/HewanDto.kt buat data hewan: HewanDto (id, nama, jenis,
+tanggal_lahir, harga, status, createdAt, updatedAt), HewanListResponse (success, message, data),
+HewanResponse (success, message, data), HewanRequest (nama, jenis, tanggal_lahir, harga, status),
+dan SimpleResponse (success, message).
+
+Yang tanggal_lahir di JSON namanya pakai underscore, jadi di Kotlin pakai @SerializedName.
+
+--------------------------------------------------
+05_apiservice
+--------------------------------------------------
+
+Bikin data/remote/ApiService.kt, interface Retrofit buat semua endpoint:
+register, login, getHewan, getHewanById, createHewan, updateHewan, deleteHewan.
+Semua pakai suspend function, dan import DTO dari tahap sebelumnya.
+
+--------------------------------------------------
+06_apiresult
+--------------------------------------------------
+
+Bikin data/remote/ApiResult.kt buat bungkus hasil API.
+Isinya sealed interface ApiResult dengan Success dan Error, plus fungsi safeApiCall.
+
+Fungsinya nangkep error: HttpException dibaca pesan dari body JSON (ambil "message",
+kalau kosong ambil "msg" dari array "errors"), IOException dikasih pesan
+"Tidak dapat terhubung ke server", sisanya pesan umum. Yang penting: CancellationException
+jangan ditelan, lempar ulang.
+
+--------------------------------------------------
+07_authinterceptor
+--------------------------------------------------
+
+Bikin data/remote/AuthInterceptor.kt. Tugasnya nempelin header
+Authorization: Bearer <token> ke setiap request kalau tokennya ada.
+
+Sekalian: kalau server balas 401 atau 403 padahal bukan request ke /auth/, anggap sesinya
+habis, panggil sessionManager.markExpired(). Biar otomatis balik ke halaman login.
+
+--------------------------------------------------
+08_fallbackhostinterceptor
+--------------------------------------------------
+
+Bikin data/remote/FallbackHostInterceptor.kt. Kalau request ke host
+utama gagal (IOException), coba sekali lagi ke host cadangan, misalnya 127.0.0.1.
+Soalnya di emulator saya, 10.0.2.2 kadang nggak nyambung.
+
+--------------------------------------------------
+09_apiclient
+--------------------------------------------------
+
+Bikin data/remote/ApiClient.kt. Rakit OkHttpClient pakai AuthInterceptor,
+FallbackHostInterceptor (cadangannya http://127.0.0.1:3000/), dan logging yang cuma nyala
+waktu DEBUG. Timeout connect 5 detik, read 20 detik. Terus bikin Retrofit pakai
+BuildConfig.API_BASE_URL dan GsonConverterFactory.
+
+--------------------------------------------------
+10_sessionmanager
+--------------------------------------------------
+
+Bikin data/session/SessionManager.kt buat nyimpen token JWT di SharedPreferences.
+Simpan token, username, email. Kasih fungsi isLoggedIn, save, clear, markExpired, dan
+onExpiryHandled. Buat sessionExpired pakai StateFlow biar bisa dipantau dari UI.
+
+--------------------------------------------------
+11_authrepository
+--------------------------------------------------
+
+Bikin data/repository/AuthRepository.kt isinya register, login, logout,
+dan isLoggedIn. Waktu login berhasil, tokennya langsung disimpan ke SessionManager.
+Kalau token nggak ada di respons, balikin Error.
+
+--------------------------------------------------
+12_hewanrepository
+--------------------------------------------------
+
+Bikin data/repository/HewanRepository.kt isinya getAll, getById, create,
+update, delete. Semua lewat safeApiCall ya, jangan pakai try-catch sendiri.
+
+--------------------------------------------------
+13_appcontainer_application
+--------------------------------------------------
+
+Bikin di/AppContainer.kt yang bikin SessionManager, ApiService,
+AuthRepository, dan HewanRepository. Terus bikin TernakKuApplication.kt yang nyiapin
+AppContainer itu di onCreate(). Biar Retrofit cuma dibikin sekali.
+
+--------------------------------------------------
+14_tema
+--------------------------------------------------
+
+Ganti tema bawaan project. Aku mau warna hijau peternakan, bukan ungu.
+Bikin ui/theme/Color.kt dan Theme.kt, lengkap untuk light dan dark mode.
+Dynamic color jangan dipakai biar tampilannya konsisten.
+
+--------------------------------------------------
+15_komponen_ui
+--------------------------------------------------
+
+Bikin ui/components/CommonComponents.kt isinya 4 komponen yang bakal
+dipakai di banyak layar: ErrorBanner (kotak pesan error), StatusBadge (chip Tersedia/Terjual),
+EmptyState (tampilan kalau data kosong), dan LoadingBox (spinner di tengah).
+
+--------------------------------------------------
+16_login_viewmodel
+--------------------------------------------------
+
+Bikin ui/auth/LoginViewModel.kt. Simpan state email, password, loading,
+error, dan status login pakai StateFlow. Fungsi login() manggil AuthRepository.
+Jangan lupa bikin factory biar bisa dikasih repository dari luar.
+
+--------------------------------------------------
+17_login_screen
+--------------------------------------------------
+
+Bikin ui/auth/LoginScreen.kt. Isinya logo, tulisan TernakKU, terus kartu
+berisi input email, input password, dan tombol Masuk. Kalau loading, tombolnya dikasih spinner.
+Kalau error, tampilkan pakai ErrorBanner. Di bawah ada link "Belum punya akun? Daftar".
+
+--------------------------------------------------
+18_register
+--------------------------------------------------
+
+Bikin ui/auth/RegisterViewModel.kt dan RegisterScreen.kt. Inputnya username,
+email, password, dan konfirmasi password.
+
+Validasi di aplikasi harus sama kayak backend: username minimal 3 huruf tanpa spasi,
+email harus ada @ dan titik, password minimal 8 huruf, konfirmasi harus sama.
+Kalau sudah sukses, balik ke halaman login.
+
+--------------------------------------------------
+19_list_viewmodel
+--------------------------------------------------
+
+Bikin ui/hewan/HewanListViewModel.kt buat layar daftar ternak.
+Simpan list data, loading, error, dan kata kunci pencarian.
+
+Tolong hitung juga ringkasannya: jumlah tersedia, jumlah terjual, dan total harga yang belum terjual.
+Terus ada fungsi hapus data.
+
+Penting: loading di awal harus false. Kalau true, request pertama nggak bakal jalan
+dan spinner muter terus.
+
+--------------------------------------------------
+20_list_screen_formatters
+--------------------------------------------------
+
+Bikin util/Formatters.kt buat format harga jadi "Rp 18.500.000",
+format tanggal, hitung umur hewan, dan pilih emoji sesuai jenis hewan.
+
+Terus bikin ui/hewan/HewanListScreen.kt: judul, sapaan nama user, tombol keluar,
+tiga kartu ringkasan, kolom pencarian, dan daftar kartu hewan. Tiap kartu ada nama,
+status, jenis, umur, harga, dan tombol hapus. Ada tombol tambah di kanan bawah.
+Kalau datanya kosong, tampilkan EmptyState.
+
+--------------------------------------------------
+21_form_ternak
+--------------------------------------------------
+
+Bikin ui/hewan/HewanFormViewModel.kt dan HewanFormScreen.kt buat tambah
+dan ubah data ternak.
+
+Kalau dapat id, berarti mode ubah, datanya dimuat dulu. Inputnya: nama, jenis (pilih dari
+daftar atau ketik sendiri), tanggal lahir pakai date picker, harga (cuma angka),
+dan status tersedia/terjual. Harga dan tanggal wajib diisi.
+
+--------------------------------------------------
+22_navigation_mainactivity
+--------------------------------------------------
+
+Terakhir, bikin ui/navigation/TernakKuNavHost.kt buat ngatur
+perpindahan layar: login, register, daftar ternak, dan form ternak. Halaman pertama
+ditentukan dari apakah user sudah login.
+
+Kalau token kedaluwarsa, otomatis balik ke login. Tombol keluar hapus sesi.
+
+Sekalian rapikan MainActivity.kt biar cuma manggil theme dan NavHost.
+
+Hati-hati, jangan lupa import androidx.compose.runtime.getValue, sering ketinggalan
+dan bikin error compile.
+
+--------------------------------------------------
+B01_package_env_database
+--------------------------------------------------
+
+Bikin fondasi backend-nya: package.json (express, sequelize,
+mysql2, bcrypt, jsonwebtoken, express-validator, dotenv), file .env.example, dan
+src/config/database.js buat koneksi Sequelize ke MySQL.
+
+Di .env.example kasih catatan: DB_HOST pakai 127.0.0.1, jangan localhost, karena di Windows
+localhost bisa diarahkan ke IPv6 dan MySQL-nya nggak nyambung.
+
+--------------------------------------------------
+B02_models
+--------------------------------------------------
+
+Bikin tiga file model Sequelize: Account buat data user (username, email,
+password), Hewan buat data ternak (nama, jenis, tanggal_lahir, harga, status), dan
+index.js yang nyambungin semuanya plus bikin tabelnya otomatis waktu server jalan.
+
+--------------------------------------------------
+B03_auth_layer
+--------------------------------------------------
+
+Bikin bagian login dan register di backend: validasi input, middleware
+buat cek token JWT, service yang hash password pakai bcrypt dan bikin token, controller,
+sama route-nya.
+
+--------------------------------------------------
+B04_hewan_layer
+--------------------------------------------------
+
+Bikin CRUD hewan di backend: validasi input, service, controller, dan route.
+Semua route hewan wajib lewat middleware auth, jadi cuma bisa diakses kalau bawa token.
+
+--------------------------------------------------
+B05_index_routes
+--------------------------------------------------
+
+Bikin src/index.js buat nyalain Express: sambungin route, bikin endpoint /health,
+tangani kalau endpoint-nya nggak ada (404), dan satu penangan error biar semua error
+balikannya JSON rapi. Bikin juga src/routes/v1/index.js buat ngumpulin route auth dan hewan.
+
+--------------------------------------------------
+F01_error_kompilasi
+--------------------------------------------------
+
+Build saya gagal, errornya begini:
+
+(tempel error dari Build Output di sini)
+
+Ini isi file yang error:
+
+(tempel isi file di sini)
+
+Tolong perbaiki penyebabnya aja, terus kasih file lengkapnya.
+
+--------------------------------------------------
+F02_kode_terpotong
+--------------------------------------------------
+
+Kodenya kepotong. Lanjutkan dari baris terakhir, jangan ulang dari awal.
+
+--------------------------------------------------
+F03_import_merah
+--------------------------------------------------
+
+Di Android Studio semua import merah (retrofit, navigation, lifecycle), tapi
+./gradlew assembleDebug tetap BUILD SUCCESSFUL. Ini kenapa dan cara benerinnya?
+Kasih langkahnya aja, nggak perlu kode.
+
+--------------------------------------------------
+F04_tidak_konek_server
+--------------------------------------------------
+
+Aplikasi saya munculin "Tidak dapat terhubung ke server" padahal backend
+jalan dan /health balikin UP. Ini kenapa ya di emulator? Terus gimana benerinnya?
+
+--------------------------------------------------
+F05_spinner_terus
+--------------------------------------------------
+
+Layar daftar ternak spinner-nya muter terus, datanya nggak pernah muncul,
+tapi juga nggak ada pesan error. Ini isi HewanListViewModel saya:
+
+(tempel isi file di sini)
+
+Kenapa ya? Benerin sekalian.
+
+--------------------------------------------------
+F06_error_401
+--------------------------------------------------
+
+Setelah login berhasil, tiap request ke /api/v1/hewan dibalas 401
+"Akses ditolak, token tidak ada". Ini isi AuthInterceptor dan SessionManager saya:
+
+(tempel isi file di sini)
+
+Cari penyebabnya dan benerin.
+
+--------------------------------------------------
+F07_latihan_presentasi
+--------------------------------------------------
+
+Nanti saya presentasi dan dosen bakal nanya. Tolong jelasin singkat:
+kenapa pakai MVVM, gimana alur token JWT dari login sampai kepakai di request,
+apa beda authentication dan authorization di project saya, dan kenapa token disimpan
+di SharedPreferences. Masing-masing maksimal 3 kalimat.

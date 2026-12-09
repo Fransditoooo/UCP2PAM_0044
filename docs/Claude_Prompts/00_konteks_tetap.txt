@@ -1,0 +1,28 @@
+Halo, saya bikin aplikasi Android buat UCP 2 mata kuliah Pengembangan Aplikasi Mobile.
+Namanya TernakKU, aplikasi jual beli hewan ternak. Backend-nya sudah disediakan dosen,
+pakai Node.js + Express + MySQL, dan sudah jalan di http://10.0.2.2:3000/.
+
+Ini endpoint yang tersedia:
+
+POST /api/v1/auth/register  -> kirim username, email, password
+POST /api/v1/auth/login     -> kirim email, password, balikannya token
+GET/POST/PUT/DELETE /api/v1/hewan  -> semua wajib pakai header Authorization: Bearer <token>
+
+Data hewan isinya: id, nama, jenis, tanggal_lahir, harga, status (tersedia/terjual).
+Kalau error validasi, balikannya array "errors". Kalau error login, balikannya "message".
+
+Yang saya mau:
+- Kotlin + Jetpack Compose, pakai MVVM.
+- Navigasi pakai Navigation Compose.
+- Ambil data pakai Retrofit + Gson.
+- Token JWT disimpan di SharedPreferences.
+- Tanpa Hilt, cukup satu class AppContainer buat nyimpan dependency.
+- Tidak pakai data dummy, semua dari API.
+
+Cara jawab saya ya:
+- Kasih kode lengkap satu file, jangan dipotong, jangan ditulis "sisanya sama".
+- Sertakan package dan semua import.
+- Jangan banyak penjelasan, cukup kodenya.
+- Jangan ganti nama class atau fungsi yang sudah saya sebut.
+
+Kalau sudah paham, balas "Siap" aja.

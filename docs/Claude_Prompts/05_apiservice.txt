@@ -1,0 +1,3 @@
+Bikin data/remote/ApiService.kt, interface Retrofit buat semua endpoint:
+register, login, getHewan, getHewanById, createHewan, updateHewan, deleteHewan.
+Semua pakai suspend function, dan import DTO dari tahap sebelumnya.

@@ -1,0 +1,6 @@
+Bikin fondasi backend-nya: package.json (express, sequelize,
+mysql2, bcrypt, jsonwebtoken, express-validator, dotenv), file .env.example, dan
+src/config/database.js buat koneksi Sequelize ke MySQL.
+
+Di .env.example kasih catatan: DB_HOST pakai 127.0.0.1, jangan localhost, karena di Windows
+localhost bisa diarahkan ke IPv6 dan MySQL-nya nggak nyambung.

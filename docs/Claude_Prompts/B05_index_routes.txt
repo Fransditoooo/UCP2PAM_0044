@@ -1,0 +1,3 @@
+Bikin src/index.js buat nyalain Express: sambungin route, bikin endpoint /health,
+tangani kalau endpoint-nya nggak ada (404), dan satu penangan error biar semua error
+balikannya JSON rapi. Bikin juga src/routes/v1/index.js buat ngumpulin route auth dan hewan.

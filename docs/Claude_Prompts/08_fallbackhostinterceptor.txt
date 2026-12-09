@@ -1,0 +1,3 @@
+Bikin data/remote/FallbackHostInterceptor.kt. Kalau request ke host
+utama gagal (IOException), coba sekali lagi ke host cadangan, misalnya 127.0.0.1.
+Soalnya di emulator saya, 10.0.2.2 kadang nggak nyambung.
