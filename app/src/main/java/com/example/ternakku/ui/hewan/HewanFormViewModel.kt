@@ -23,9 +23,16 @@ data class HewanFormUiState(
     val isLoading: Boolean = false,
     val isSaving: Boolean = false,
     val error: String? = null,
-    val isSaved: Boolean = false
+    val isSaved: Boolean = false,
+    val snapshotAwal: String = ""
 ) {
     val isEditMode: Boolean get() = hewanId != null
+
+    /** Sidik jari isi form, dipakai untuk mendeteksi perubahan yang belum disimpan. */
+    val sidikJari: String
+        get() = "$nama|$jenis|$tanggalLahir|$harga|$status"
+
+    val adaPerubahan: Boolean get() = sidikJari != snapshotAwal
 
     companion object {
         const val STATUS_TERSEDIA = "tersedia"
@@ -58,7 +65,7 @@ class HewanFormViewModel(
                         status = result.data.status ?: HewanFormUiState.STATUS_TERSEDIA,
                         isLoading = false,
                         error = null
-                    )
+                    ).let { baru -> baru.copy(snapshotAwal = baru.sidikJari) }
                 }
 
                 is ApiResult.Error -> _uiState.update {

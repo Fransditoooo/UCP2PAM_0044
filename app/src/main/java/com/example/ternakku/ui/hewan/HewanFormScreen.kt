@@ -1,6 +1,7 @@
 package com.example.ternakku.ui.hewan
 
 import android.app.DatePickerDialog
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,6 +16,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -29,6 +31,9 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -50,6 +55,11 @@ fun HewanFormScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    var showDiscardDialog by remember { mutableStateOf(false) }
+
+    BackHandler(enabled = state.adaPerubahan && !state.isSaving) {
+        showDiscardDialog = true
+    }
 
     LaunchedEffect(state.isSaved) {
         if (state.isSaved) {
@@ -69,7 +79,16 @@ fun HewanFormScreen(
                     )
                 },
                 navigationIcon = {
-                    TextButton(onClick = onBack, enabled = !state.isSaving) {
+                    TextButton(
+                        onClick = {
+                            if (state.adaPerubahan && !state.isSaving) {
+                                showDiscardDialog = true
+                            } else {
+                                onBack()
+                            }
+                        },
+                        enabled = !state.isSaving
+                    ) {
                         Text("← Kembali")
                     }
                 },
@@ -245,6 +264,27 @@ fun HewanFormScreen(
             }
             Spacer(Modifier.height(32.dp))
         }
+    }
+
+    if (showDiscardDialog) {
+        AlertDialog(
+            onDismissRequest = { showDiscardDialog = false },
+            title = { Text("Buang perubahan?") },
+            text = { Text("Isian yang belum disimpan akan hilang.") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showDiscardDialog = false
+                        onBack()
+                    }
+                ) {
+                    Text("Buang", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDiscardDialog = false }) { Text("Lanjut mengisi") }
+            }
+        )
     }
 }
 
