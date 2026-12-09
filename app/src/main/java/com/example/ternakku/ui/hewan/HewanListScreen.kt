@@ -149,7 +149,8 @@ fun HewanListScreen(
             if (state.error != null) {
                 ErrorBanner(
                     message = state.error!!,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                    onRetry = { viewModel.load() }
                 )
             }
 
