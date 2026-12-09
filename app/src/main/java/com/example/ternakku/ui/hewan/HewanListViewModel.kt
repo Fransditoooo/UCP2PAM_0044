@@ -51,6 +51,9 @@ data class HewanListUiState(
     val totalTerjual: Int get() = items.count { it.status == "terjual" }
     val totalNilai: Long get() = items.filter { it.status != "terjual" }.sumOf { it.harga }
 
+    /** Jumlah data yang sedang ditampilkan dibanding seluruh data. */
+    val jumlahTampil: Int get() = visibleItems.size
+
     companion object {
         const val FILTER_SEMUA = "semua"
         const val FILTER_TERSEDIA = "tersedia"

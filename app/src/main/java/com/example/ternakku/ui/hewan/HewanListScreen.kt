@@ -136,6 +136,15 @@ fun HewanListScreen(
                 onSortSelected = viewModel::onSortChange
             )
 
+            if (state.items.isNotEmpty()) {
+                Text(
+                    text = "Menampilkan ${state.jumlahTampil} dari ${state.items.size} ternak",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 2.dp)
+                )
+            }
+
             if (state.error != null) {
                 ErrorBanner(
                     message = state.error!!,
