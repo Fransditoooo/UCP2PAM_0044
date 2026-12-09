@@ -65,6 +65,7 @@ fun HewanListScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     var pendingDelete by remember { mutableStateOf<HewanDto?>(null) }
+    var showLogoutDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(state.snackbarMessage) {
         val message = state.snackbarMessage
@@ -93,7 +94,7 @@ fun HewanListScreen(
                     }
                 },
                 actions = {
-                    TextButton(onClick = onLogout) { Text("Keluar") }
+                    TextButton(onClick = { showLogoutDialog = true }) { Text("Keluar") }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.surface
@@ -221,6 +222,27 @@ fun HewanListScreen(
             },
             dismissButton = {
                 TextButton(onClick = { pendingDelete = null }) { Text("Batal") }
+            }
+        )
+    }
+
+    if (showLogoutDialog) {
+        AlertDialog(
+            onDismissRequest = { showLogoutDialog = false },
+            title = { Text("Keluar dari akun?") },
+            text = { Text("Kamu perlu login lagi untuk mengelola data ternak.") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showLogoutDialog = false
+                        onLogout()
+                    }
+                ) {
+                    Text("Keluar", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showLogoutDialog = false }) { Text("Batal") }
             }
         )
     }
