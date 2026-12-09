@@ -122,14 +122,21 @@ class HewanFormViewModel(
         val harga = state.harga.toLongOrNull()
         return when {
             state.nama.isBlank() -> "Nama hewan wajib diisi"
+            state.nama.trim().length > MAKS_NAMA -> "Nama hewan maksimal $MAKS_NAMA karakter"
             state.jenis.isBlank() -> "Jenis hewan wajib dipilih"
+            state.jenis.trim().length > MAKS_JENIS -> "Jenis hewan maksimal $MAKS_JENIS karakter"
             state.tanggalLahir.isBlank() -> "Tanggal lahir wajib diisi"
             harga == null || harga <= 0L -> "Harga harus berupa angka lebih dari 0"
+            harga > MAKS_HARGA -> "Harga terlalu besar, maksimal Rp 1.000.000.000"
             else -> null
         }
     }
 
     companion object {
+        const val MAKS_NAMA = 100
+        const val MAKS_JENIS = 50
+        const val MAKS_HARGA = 1_000_000_000L
+
         fun factory(repository: HewanRepository, hewanId: Int?) = viewModelFactory {
             initializer { HewanFormViewModel(repository, hewanId) }
         }
