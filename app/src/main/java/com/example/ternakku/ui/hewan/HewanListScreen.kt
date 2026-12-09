@@ -20,6 +20,8 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
@@ -128,8 +130,10 @@ fun HewanListScreen(
             )
 
             FilterStatusRow(
-                selected = state.statusFilter,
-                onSelected = viewModel::onStatusFilterChange
+                selectedFilter = state.statusFilter,
+                onFilterSelected = viewModel::onStatusFilterChange,
+                selectedSort = state.sortBy,
+                onSortSelected = viewModel::onSortChange
             )
 
             if (state.error != null) {
@@ -214,25 +218,57 @@ fun HewanListScreen(
 }
 
 @Composable
-private fun FilterStatusRow(selected: String, onSelected: (String) -> Unit) {
-    val pilihan = listOf(
+private fun FilterStatusRow(
+    selectedFilter: String,
+    onFilterSelected: (String) -> Unit,
+    selectedSort: String,
+    onSortSelected: (String) -> Unit
+) {
+    val pilihanFilter = listOf(
         HewanListUiState.FILTER_SEMUA to "Semua",
         HewanListUiState.FILTER_TERSEDIA to "Tersedia",
         HewanListUiState.FILTER_TERJUAL to "Terjual"
     )
+    val pilihanUrut = listOf(
+        HewanListUiState.SORT_TERBARU to "Terbaru",
+        HewanListUiState.SORT_NAMA to "Nama",
+        HewanListUiState.SORT_HARGA to "Harga"
+    )
+    var menuTerbuka by remember { mutableStateOf(false) }
+    val labelUrut = pilihanUrut.firstOrNull { it.first == selectedSort }?.second ?: "Terbaru"
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 2.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        pilihan.forEach { (nilai, label) ->
+        pilihanFilter.forEach { (nilai, label) ->
             FilterChip(
-                selected = selected == nilai,
-                onClick = { onSelected(nilai) },
+                selected = selectedFilter == nilai,
+                onClick = { onFilterSelected(nilai) },
                 label = { Text(label) }
             )
+        }
+
+        Spacer(Modifier.weight(1f))
+
+        Box {
+            TextButton(onClick = { menuTerbuka = true }) {
+                Text("Urut: $labelUrut", style = MaterialTheme.typography.labelLarge)
+            }
+            DropdownMenu(expanded = menuTerbuka, onDismissRequest = { menuTerbuka = false }) {
+                pilihanUrut.forEach { (nilai, label) ->
+                    DropdownMenuItem(
+                        text = { Text(label) },
+                        onClick = {
+                            onSortSelected(nilai)
+                            menuTerbuka = false
+                        }
+                    )
+                }
+            }
         }
     }
 }

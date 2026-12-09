@@ -21,7 +21,8 @@ data class HewanListUiState(
     val snackbarMessage: String? = null,
     val deletingId: Int? = null,
     val searchQuery: String = "",
-    val statusFilter: String = FILTER_SEMUA
+    val statusFilter: String = FILTER_SEMUA,
+    val sortBy: String = SORT_TERBARU
 ) {
     val visibleItems: List<HewanDto>
         get() {
@@ -36,7 +37,14 @@ data class HewanListUiState(
                     else -> true
                 }
                 cocokKataKunci && cocokStatus
-            }
+            }.sortedWith(comparator)
+        }
+
+    private val comparator: Comparator<HewanDto>
+        get() = when (sortBy) {
+            SORT_NAMA -> compareBy { it.nama.lowercase() }
+            SORT_HARGA -> compareByDescending { it.harga }
+            else -> compareByDescending { it.id }
         }
 
     val totalTersedia: Int get() = items.count { it.status != "terjual" }
@@ -47,6 +55,10 @@ data class HewanListUiState(
         const val FILTER_SEMUA = "semua"
         const val FILTER_TERSEDIA = "tersedia"
         const val FILTER_TERJUAL = "terjual"
+
+        const val SORT_TERBARU = "terbaru"
+        const val SORT_NAMA = "nama"
+        const val SORT_HARGA = "harga"
     }
 }
 
@@ -94,6 +106,8 @@ class HewanListViewModel(private val repository: HewanRepository) : ViewModel() 
 
     fun onStatusFilterChange(filter: String) =
         _uiState.update { it.copy(statusFilter = filter) }
+
+    fun onSortChange(sort: String) = _uiState.update { it.copy(sortBy = sort) }
 
     fun delete(id: Int) {
         if (_uiState.value.deletingId != null) return
