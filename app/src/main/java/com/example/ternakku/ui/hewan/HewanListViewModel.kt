@@ -20,21 +20,34 @@ data class HewanListUiState(
     val error: String? = null,
     val snackbarMessage: String? = null,
     val deletingId: Int? = null,
-    val searchQuery: String = ""
+    val searchQuery: String = "",
+    val statusFilter: String = FILTER_SEMUA
 ) {
     val visibleItems: List<HewanDto>
         get() {
             val query = searchQuery.trim()
-            if (query.isEmpty()) return items
-            return items.filter {
-                it.nama.contains(query, ignoreCase = true) ||
-                    it.jenis.contains(query, ignoreCase = true)
+            return items.filter { item ->
+                val cocokKataKunci = query.isEmpty() ||
+                    item.nama.contains(query, ignoreCase = true) ||
+                    item.jenis.contains(query, ignoreCase = true)
+                val cocokStatus = when (statusFilter) {
+                    FILTER_TERSEDIA -> item.status != "terjual"
+                    FILTER_TERJUAL -> item.status == "terjual"
+                    else -> true
+                }
+                cocokKataKunci && cocokStatus
             }
         }
 
     val totalTersedia: Int get() = items.count { it.status != "terjual" }
     val totalTerjual: Int get() = items.count { it.status == "terjual" }
     val totalNilai: Long get() = items.filter { it.status != "terjual" }.sumOf { it.harga }
+
+    companion object {
+        const val FILTER_SEMUA = "semua"
+        const val FILTER_TERSEDIA = "tersedia"
+        const val FILTER_TERJUAL = "terjual"
+    }
 }
 
 class HewanListViewModel(private val repository: HewanRepository) : ViewModel() {
@@ -78,6 +91,9 @@ class HewanListViewModel(private val repository: HewanRepository) : ViewModel() 
     }
 
     fun onSearchChange(query: String) = _uiState.update { it.copy(searchQuery = query) }
+
+    fun onStatusFilterChange(filter: String) =
+        _uiState.update { it.copy(statusFilter = filter) }
 
     fun delete(id: Int) {
         if (_uiState.value.deletingId != null) return
