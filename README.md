@@ -75,10 +75,24 @@ HTTP cleartext diizinkan lewat `res/xml/network_security_config.xml` (khusus pen
 - **Login** — email + password, token JWT disimpan di `SharedPreferences`
 - **Register** — username (min 3, tanpa spasi), email, password (min 8) + konfirmasi
 - **Daftar ternak** — kartu hewan, pencarian nama/jenis, ringkasan stok (tersedia/terjual/nilai), pull-to-refresh
+- **Filter status** — tampilkan semua, hanya tersedia, atau hanya terjual
+- **Pengurutan** — berdasarkan data terbaru, nama, atau harga tertinggi
+- **Penanda jumlah** — teks "Menampilkan X dari Y ternak" mengikuti filter yang aktif
 - **Tambah / Ubah ternak** — nama, jenis (chip + input manual), tanggal lahir (date picker), harga (format Rupiah otomatis), status tersedia/terjual
+- **Validasi isian** — nama dan jenis dibatasi panjangnya, harga wajib lebih dari 0 dan maksimal Rp 1.000.000.000
+- **Konfirmasi membuang isian** — menekan tombol kembali saat form belum disimpan akan memunculkan dialog
 - **Hapus ternak** — dialog konfirmasi
-- **Logout** — hapus sesi
+- **Gagal memuat data** — banner error disertai tombol "Coba lagi"
+- **Logout** — dialog konfirmasi, lalu sesi dihapus
 - Sesi dipakai ulang saat app dibuka kembali; token kedaluwarsa → kembali ke login
+
+### Pengujian
+
+```bash
+./gradlew testDebugUnitTest
+```
+
+Berisi 11 pengujian unit untuk `util/Formatters.kt` (format Rupiah, tanggal ISO, umur hewan, emoji jenis ternak).
 
 ---
 
